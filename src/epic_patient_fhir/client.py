@@ -16,6 +16,10 @@ class FhirClient:
 
     def _url(self, path_or_url: str) -> str:
         if path_or_url.startswith(("http://", "https://")):
+            # The access token goes with every request, so links must stay on the same server.
+            got, want = urllib.parse.urlsplit(path_or_url), urllib.parse.urlsplit(self.base)
+            if (got.scheme, got.netloc) != (want.scheme, want.netloc):
+                raise ValueError(f"Refusing a link outside the health system's server: {got.netloc}")
             return path_or_url
         return f"{self.base}/{path_or_url.lstrip('/')}"
 

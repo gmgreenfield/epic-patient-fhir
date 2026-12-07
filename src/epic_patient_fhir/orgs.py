@@ -14,12 +14,12 @@ from importlib import resources
 # Filled in after registration. Non-prod works only on Epic's sandbox;
 # prod works only at real health systems after "Ready for Production".
 NONPROD_CLIENT_ID = "772b56c6-c854-4929-ac96-4b5707e583d2"
-PROD_CLIENT_ID = "665d97e8-e787-42e2-a224-588059634c8d"
+PROD_CLIENT_ID = ""  # set your own, or EPIC_CLIENT_ID_PROD
 
 # Epic requires an https redirect URI in production. This is the GitHub Pages
 # copy of docs/callback.html, which forwards to http://localhost:8765/callback.
 # Example: https://<github-user>.github.io/epic-patient-fhir/callback.html
-PROD_REDIRECT_URI = "https://danhicks853.github.io/epic-patient-fhir/callback.html"
+PROD_REDIRECT_URI = ""  # your own copy of the callback page, or EPIC_REDIRECT_URI
 SANDBOX_REDIRECT_URI = "http://localhost:8765/callback"
 
 
@@ -45,7 +45,9 @@ def _load_orgs() -> dict[str, Org]:
     Epic asks apps not to query that directory at runtime, so it ships with the
     package and is refreshed per release by scripts/update_orgs.py.
     """
-    orgs = {SANDBOX.key: SANDBOX}
+    # Mayo is not in the bundled snapshot, and is kept here so a refresh cannot drop it.
+    mayo = Org("mayo-clinic", "Mayo Clinic", "https://tls.mcc.apix.mayo.edu/epic-fhir/api/FHIR/R4")
+    orgs = {SANDBOX.key: SANDBOX, mayo.key: mayo}
     try:
         data = json.loads(resources.files(__package__).joinpath("orgs_data.json").read_text(encoding="utf-8"))
         for o in data.get("orgs", []):
